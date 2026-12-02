@@ -1,0 +1,756 @@
+<div class="container-fluid mt-4 mb-4">
+  <div class="card shadow-sm bg-body-tertiary rounded w-100 overflow-hidden">
+    <div class="card-body p-0">
+      <!-- Pestañas de coordinadores -->
+      <nav class="coordinadores-nav">
+        <div class="nav-tabs-modern" role="tablist">
+          <button *ngFor="let c of coordinaciones; let i = index" class="tab-modern"
+            [class.active]="coordinadorVisible === c.coordinador" [class.tab-coordinador-0]="i === 0"
+            [class.tab-coordinador-1]="i === 1" [class.tab-coordinador-2]="i === 2" [class.tab-coordinador-3]="i === 3"
+            [class.tab-coordinador-4]="i === 4" [class.tab-coordinador-5]="i === 5" [class.tab-coordinador-6]="i === 6"
+            [class.tab-coordinador-7]="i === 7" [id]="'nav-' + c.coordinador + '-tab'" data-bs-toggle="tab"
+            [attr.data-bs-target]="'#nav-' + c.coordinador" type="button" role="tab"
+            [attr.aria-controls]="'nav-' + c.coordinador" [attr.aria-selected]="coordinadorVisible === c.coordinador"
+            (click)="mostrarDiv(c.coordinador)">
+            <span class="tab-label">{{ c.coordinador }}</span>
+            <span class="tab-ripple"></span>
+          </button>
+        </div>
+      </nav>
+      <!-- CONTENIDO PRINCIPAL -->
+      <div class="container-fluid mt-2 mb-2">
+        <div class="row g-4">
+
+
+          <!-- TABLA DE SEGUIMIENTO -->
+          <div class="modern-card">
+            <div class="card-header-modern ">
+              <div class=" header-title">
+                <i class="bi bi-calendar-check icon-accent"></i>
+                <h4>Seguimiento de Agenda</h4>
+              </div>
+              <button type="button" class="btn-refresh" (click)="refrescarAgendas()">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+
+            <div class="card-body-modern">
+              <!-- Filtros -->
+              <div class="filters-section">
+                <div class="section-title">
+                  <i class="bi bi-sliders2"></i>
+                  <h5>Filtros</h5>
+                </div>
+
+                <div class="filters-grid">
+                  <div class="filter-group">
+                    <label for="mesSelect" class="filter-label">Mes</label>
+                    <select class="modern-select" id="mesSelect" [(ngModel)]="mesSeleccionado"
+                      (change)="aplicarFiltros()">
+                      <option value="" disabled>Seleccione mes</option>
+                      <option *ngFor="let mes of meses" [value]="mes">{{ mes }}</option>
+                    </select>
+                  </div>
+
+                  <div class="filter-group">
+                    <label for="semanaSelect" class="filter-label">Semana</label>
+                    <select class="modern-select" id="semanaSelect" [(ngModel)]="semanaSeleccionada"
+                      (change)="aplicarFiltros()">
+                      <option value="" disabled>Seleccione semana</option>
+                      <option *ngFor="let semana of semanas" [value]="semana">{{ semana }}</option>
+                    </select>
+                  </div>
+
+                  <div class="filter-group">
+                    <label for="diaSelect" class="filter-label">Día</label>
+                    <select class="modern-select" id="diaSelect" [(ngModel)]="diaSeleccionado"
+                      (change)="aplicarFiltros()">
+                      <option value="" disabled>Seleccione día</option>
+                      <option *ngFor="let dia of diasSemana" [value]="dia">{{ dia }}</option>
+                    </select>
+                  </div>
+
+                  <!-- Rango de fechas -->
+                  <div class="filter-group">
+                    <label for="fechaInicio" class="filter-label">Fecha Inicio</label>
+                    <input type="date" id="fechaInicio" class="modern-select" [(ngModel)]="fechaInicio"
+                      (change)="aplicarFiltros()">
+                  </div>
+                  <div class="filter-group">
+                    <label for="fechaFin" class="filter-label">Fecha Fin</label>
+                    <input type="date" id="fechaFin" class="modern-select" [(ngModel)]="fechaFin"
+                      (change)="aplicarFiltros()">
+                  </div>
+                  <!-- Fin Rango de fechas -->
+                  <div class="filter-group">
+                    <label for="codigoSelect" class="filter-label">Código</label>
+                    <select class="modern-select" id="codigoSelect" [(ngModel)]="codigoSeleccionado"
+                      (change)="aplicarFiltros()">
+                      <option value="">Todos los códigos</option>
+                      <option *ngFor="let opcion of opcionesCodigo" [value]="opcion.value">{{ opcion.texto }}</option>
+                    </select>
+                  </div>
+
+                  <div class="filter-group">
+                    <label for="codigoReportadoSelect" class="filter-label">Código Reportado</label>
+                    <select class="modern-select" id="codigoReportadoSelect" [(ngModel)]="codigoReportadoSeleccionado"
+                      (change)="aplicarFiltros()">
+                      <option value="">Todos los códigos reportados</option>
+                      <option *ngFor="let opcion of opcionesCodigo" [value]="opcion.value">{{ opcion.texto }}</option>
+                    </select>
+                  </div>
+
+                  <div class="filter-group">
+                    <label class="filter-label">Estado</label>
+                    <select class="modern-select" [(ngModel)]="estadoSeleccionado" (change)="aplicarFiltros()">
+                      <option value="" disabled selected>Seleccione estado</option>
+                      <option value="reportado">Reportado</option>
+                      <option value="no reportado">No reportado</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="filter-actions">
+                  <button class="btn-clear" (click)="limpiarFiltros()">
+                    <i class="bi bi-eraser"></i> Limpiar filtros
+                  </button>
+                </div>
+              </div>
+
+              <!-- Estadísticas -->
+              <div class="stats-section">
+                <div class="section-title">
+                  <i class="bi bi-graph-up"></i>
+                  <h5>Estadísticas</h5>
+                </div>
+
+                <div class="stats-grid">
+                  <div class="stat-card">
+                    <label class="stat-label">KM Recorridos</label>
+                    <div class="stat-value">
+                      <input type="text" class="stat-input" [value]="totalKmRecorridos" disabled>
+                      <span class="stat-unit">km</span>
+                    </div>
+                  </div>
+
+                  <div class="stat-card">
+                    <label class="stat-label">Litros Gasolina</label>
+                    <div class="stat-value">
+                      <input type="text" class="stat-input" [value]="litrosGasolina" disabled>
+                      <span class="stat-unit">L</span>
+                    </div>
+                  </div>
+
+                  <div class="stat-card">
+                    <label class="stat-label">Costo Gasolina</label>
+                    <div class="stat-value">
+                      <span class="stat-symbol">$</span>
+                      <input type="number" class="stat-input" [(ngModel)]="precioPorLitro" min="0" step="0.01">
+                      <span class="stat-unit">/L</span>
+                    </div>
+                  </div>
+
+                  <div class="stat-card">
+                    <label class="stat-label">Total</label>
+                    <div class="stat-value">
+                      <span class="stat-symbol">$</span>
+                      <input type="text" class="stat-input stat-highlight" [value]="costoTotalGasolina" disabled>
+                    </div>
+                  </div>
+
+                  <div class="stat-card">
+                    <label class="stat-label">Horas de trabajo</label>
+                    <div class="stat-value">
+                      <input type="number" class="stat-input" [(ngModel)]="horasTrabajo" min="140">
+                      <span class="stat-unit">h/mes</span>
+                    </div>
+                  </div>
+
+                  <div class="stat-card">
+                    <label class="stat-label">Horas agendadas</label>
+                    <div class="stat-value">
+                      <input type="text" class="stat-input" [value]="horasAgendadas" disabled>
+                      <i class="bi bi-clock stat-icon"></i>
+                    </div>
+                  </div>
+
+                  <div class="stat-card">
+                    <label class="stat-label">Horas reportadas</label>
+                    <div class="stat-value">
+                      <input type="text" class="stat-input" [value]="horasReportadas" disabled>
+                      <i class="bi bi-clock-history stat-icon"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabla -->
+              <div class="table-container">
+                <div class="table-responsive" #tableContainer
+                     (mousedown)="onMouseDown($event)"
+                     (mouseleave)="onMouseLeave()"
+                     (mouseup)="onMouseUp()"
+                     (mousemove)="onMouseMove($event)">
+                  <table class="modern-table">
+                    <thead>
+                      <tr>
+                        <th class="text-center">Fecha</th>
+                        <th class="text-center">Hora</th>
+                        <th class="text-center">Traslado</th>
+                        <th class="text-center">Domicilio</th>
+                        <th>Actividad</th>
+                        <th class="text-center">Código</th>
+                        <th>Actividad Reportada</th>
+                        <th class="text-center">Código Reportado</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Inicio</th>
+                        <th class="text-center">Cierre</th>
+                        <th class="text-center">En tiempo</th>
+                        <th class="text-center">Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let agenda of agendasFiltradasPorCoordinador">
+                        <td class="text-center">
+                          <div class="date-cell">
+                            <span class="date-day">{{ agenda.fecha | date:'dd' }}</span>
+                            <span class="date-month">{{ agenda.fecha | date:'MMM yy' }}</span>
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="time-badge">{{ agenda.hora }}</span>
+                        </td>
+                        <td class="text-center" [class.text-success]="agenda.traslado === 'SI'"
+                          [class.text-danger]="agenda.traslado === 'NO'">
+                          <strong>{{ agenda.traslado }}</strong>
+                        </td>
+                        <td>
+                          <div class="cell-content" [title]="agenda.domicilio">
+                            {{ agenda.domicilio }}
+                          </div>
+                        </td>
+                        <td>
+                          <div class="cell-content" [title]="agenda.actividad">
+                            {{ agenda.actividad }}
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="code-badge code-warning">{{ agenda.codigo }}</span>
+                        </td>
+                        <td>
+                          <div class="cell-content" [title]="agenda.actividadReportada">
+                            {{ agenda.actividadReportada || '--' }}
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="code-badge code-success">{{ agenda.codigoReportado }}</span>
+                        </td>
+                        <td class="text-center">
+                          <span class="status-badge" [class.status-reported]="agenda.reportado"
+                            [class.status-unreported]="!agenda.reportado">
+                            <i class="bi" [class.bi-check-circle-fill]="agenda.reportado"
+                              [class.bi-x-circle-fill]="!agenda.reportado"></i>
+                            {{ agenda.reportado ? 'R' : 'NREP' }}
+                          </span>
+                        </td>
+                        <td class="text-center">
+                          <span class="time-badge" *ngIf="agenda.horaReporte; else noReporte">{{ agenda.horaReporte
+                            }}</span>
+                          <ng-template #noReporte><span class="time-badge muted">--:--</span></ng-template>
+                        </td>
+                        <td class="text-center">
+                          <span class="time-badge" *ngIf="agenda.horaCierre; else noCierre">{{ agenda.horaCierre
+                            }}</span>
+                          <ng-template #noCierre><span class="time-badge muted">--:--</span></ng-template>
+                        </td>
+                        <td class="text-center">
+                          <span class="status-badge" [class.status-on-time]="agenda.cumplimientoAgenda"
+                            [class.status-delayed]="!agenda.cumplimientoAgenda">
+                            <i class="bi" [class.bi-check-circle-fill]="agenda.cumplimientoAgenda"
+                              [class.bi-clock-history]="!agenda.cumplimientoAgenda"></i>
+                          </span>
+                        </td>
+                        <td class="text-center">
+                          <div class="action-buttons">
+                            <button class="btn-action btn-edit" title="Editar" data-bs-toggle="modal"
+                              data-bs-target="#editarActividad" (click)="editarActividad(agenda)">
+                              <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button class="btn-action btn-delete" title="Eliminar"
+                              (click)="eliminarRegistro(agenda._id)">
+                              <i class="bi bi-trash3"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+
+                      <tr *ngIf="!agendasFiltradasPorCoordinador.length">
+                        <td colspan="13" class="empty-state">
+                          <i class="bi bi-inbox"></i>
+                          <span>No se encontraron actividades registradas</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="report-section">
+                  <button class="btn-report" (click)="mostrarGraficas()">
+                    <i class="bi bi-file-earmark-bar-graph"></i> Generar Reporte
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!--FIN TABLA SEGUIMIENTO-->
+          <!--CONTENEDOR DE GRAFICAS-->
+          <div *ngIf="mostrarContenedorGraficas" class="col-12 mt-4">
+            <div class="card shadow-sm">
+              <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-bar-chart-line me-2"></i>Reporte de Actividades</h4>
+                <div>
+                  <button class="btn btn-sm btn-light me-2" (click)="generarPDFConGrafica()">
+                    <i class="bi bi-file-pdf me-1"></i>PDF
+                  </button>
+                  <button class="btn btn-sm btn-light" (click)="mostrarGraficas()">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-body mb-4 p-3">
+                <div #reportePDF class="position-relative">
+                  <!-- Resumen estadístico -->
+                  <div class="row mb-4">
+                    <p class="text-center"
+                      style="font-size: 18px; font-weight: bold; color: #2c3e50; margin-bottom: 10px;">
+                      Reporte Mensual - Mes: {{ mesSeleccionado }}
+                    </p>
+
+                    <div class="col-md-3 mb-3">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Coordinador</h6>
+                          <h4 class="fw-bold text-primary">{{coordinadorVisible}}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Horas laborables del Mes</h6>
+                          <h4 class="fw-bold">{{horasTrabajo}}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Horas Agendadas</h6>
+                          <h4 class="fw-bold text-warning">{{horasAgendadas}}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Horas Reportadas</h6>
+                          <h4 class="fw-bold text-success">{{horasReportadas}}</h4>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!--ENTREGAS-->
+                  <div class="row mb-4">
+                    <div class="col-md-2 mb-2">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Entregas programadas</h6>
+                          <h4 class="fw-bold text-info">{{horasEntregas}}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Entregas no agendadas</h6>
+                          <h4 class="fw-bold text-primary-emphasis">{{horasEntregasNoAgendadas}}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+
+                    <div class="col-md-2 mb-2">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Entregas reportadas</h6>
+                          <h4 class="fw-bold text-success">{{horasEntregasReportadas}}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-2 mb-2">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Entregas no reportadas</h6>
+                          <h4 class="fw-bold text-danger">{{horasEntregasNoReportadas}}</h4>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                      <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body text-center">
+                          <h6 class="text-muted">Horas productivas</h6>
+                          <h4 class="fw-bold text-primary">{{horasProductividad}}%</h4>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <table class="table table-bordered table-striped text-center align-middle">
+                    <thead class="table-dark">
+                      <tr>
+                        <th>Actividad</th>
+                        <th>Horas Agendadas</th>
+                        <th>Horas Reportadas</th>
+                        <th>Logro</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Revisión Matutina -->
+                      <tr>
+                        <th scope="row">Gestión Administrativa</th>
+                        <td>{{ horasAM }}</td>
+                        <td>{{ horasAMReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasAMReportadas === horasAM,
+                          'text-bg-danger': horasAMReportadas < horasAM
+                        }">
+                            {{ (horasAMReportadas === horasAM && horasAMReportadas !== 0) ? 'Logrado' : 'No logrado' }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- Supervisiones -->
+                      <tr>
+                        <th scope="row">Supervisiones</th>
+                        <td>{{ horasSup }}</td>
+                        <td>{{ horasSupReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasSupReportadas === horasSup,
+                          'text-bg-danger': horasSupReportadas < horasSup
+                        }">
+                            {{ (horasSupReportadas === horasSup && horasSupReportadas !== 0) ? 'Logrado' : 'No logrado'
+                            }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- Entregas -->
+                      <tr>
+                        <th scope="row">Entregas</th>
+                        <td>{{ horasEntregas }}</td>
+                        <td>{{ horasEntregasReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasEntregasReportadas === horasEntregas,
+                          'text-bg-danger': horasEntregasReportadas < horasEntregas
+                        }">
+                            {{ (horasEntregasReportadas === horasEntregas && horasEntregasReportadas !== 0) ? 'Logrado'
+                            : 'No logrado' }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- Cobranza -->
+                      <tr>
+                        <th scope="row">Cobranza</th>
+                        <td>{{ horasCobranza }}</td>
+                        <td>{{ horasCobranzasReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasCobranzasReportadas === horasCobranza,
+                          'text-bg-danger': horasCobranzasReportadas < horasCobranza
+                        }">
+                            {{ (horasCobranzasReportadas === horasCobranza && horasCobranzasReportadas !== 0) ?
+                            'Logrado' : 'No logrado' }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- Ventas -->
+                      <tr>
+                        <th scope="row">Ventas</th>
+                        <td>{{ horasVentas }}</td>
+                        <td>{{ horasVentasReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasVentasReportadas === horasVentas,
+                          'text-bg-danger': horasVentasReportadas < horasVentas
+                        }">
+                            {{( horasVentasReportadas === horasVentas && horasVentasReportadas !== 0) ? 'Logrado' : 'No
+                            logrado' }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- S/Renov -->
+                      <tr>
+                        <th scope="row">Sup. Renovación</th>
+                        <td>{{ horasRenov }}</td>
+                        <td>{{ horasRenovReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasRenovReportadas === horasRenov,
+                          'text-bg-danger': horasRenovReportadas < horasRenov
+                        }">
+                            {{ (horasRenovReportadas === horasRenov && horasRenovReportadas !== 0) ? 'Logrado' : 'No
+                            logrado' }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- Actividades sin código -->
+                      <tr>
+                        <th scope="row">Actividades sin código</th>
+                        <td>{{ horasSC }}</td>
+                        <td>{{ horasSCReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasSCReportadas === horasSC,
+                          'text-bg-danger': horasSCReportadas < horasSC
+                        }">
+                            {{ (horasSCReportadas === horasSC && horasSCReportadas !== 0 ) ? 'Logrado' : 'No logrado' }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- Realizar Agenda -->
+                      <tr>
+                        <th scope="row">Realizar Agenda</th>
+                        <td>{{ horasReA }}</td>
+                        <td>{{ horasReAReportadas }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasReAReportadas === horasReA,
+                          'text-bg-danger': horasReAReportadas < horasReA
+                        }">
+                            {{ (horasReAReportadas === horasReA && horasReAReportadas !== 0 ) ? 'Logrado' : 'No logrado'
+                            }}
+                          </span>
+                        </td>
+                      </tr>
+
+                      <!-- Reunión -->
+                      <tr>
+                        <th scope="row">Reunión</th>
+                        <td>{{ horasReunion }}</td>
+                        <td>{{ horasReunionesRep }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="{
+                          'text-bg-success': horasReunionesRep === horasReunion,
+                          'text-bg-danger': horasReunionesRep < horasReunion
+                        }">
+                            {{ (horasReunionesRep === horasReunion && horasReunionesRep !== 0) ? 'Logrado' : 'No
+                            logrado' }}
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <!--FIN TABLA DE RESUMEN POR HORAS-->
+
+                  <!-- Gráficos -->
+                  <div class="row">
+                    <div class="col-md-12 mb-4">
+                      <div class="card h-100">
+                        <div class="card-header bg-light">
+                          <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Distribución por Código</h5>
+                        </div>
+                        <div class="card-body">
+                          <canvas #graficaCodigo class="w-100" height="300"></canvas>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                      <div class="card h-100">
+                        <div class="card-header bg-light">
+                          <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Distribución de Horas</h5>
+                        </div>
+                        <div class="card-body">
+                          <canvas #graficaHoras class="w-100" height="300"></canvas>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                      <div class="card h-100">
+                        <div class="card-header bg-light">
+                          <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Distribución de Horas</h5>
+                        </div>
+                        <div class="card-body">
+                          <div style="max-width: 600px;">
+                            <canvas #graficaProductividad class="chart-canvas"></canvas>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!--FIN CONTENEDOR GRAFICAS-->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal Edit Activity - Enhanced Design -->
+<div class="modal fade" id="editarActividad" tabindex="-1" aria-labelledby="editarActividadLabel" aria-hidden="true"
+  #modalEditar>
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content modern-modal-content">
+
+      <!-- Modal Header -->
+      <div class="modal-header modern-modal-header">
+        <div class="modal-title-wrapper">
+          <i class="bi bi-pencil-square modal-icon"></i>
+          <h5 class="modal-title" id="editarActividadLabel">Editar Actividad</h5>
+        </div>
+        <button type="button" class="btn-close-modern" data-bs-dismiss="modal" aria-label="Cerrar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body modern-modal-body" *ngIf="actividadSeleccionada">
+        <form>
+          <!-- Primera fila: Hora y Estado -->
+          <div class="form-row-grid">
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-clock"></i>
+                <span>Hora Programada</span>
+              </label>
+              <input type="time" class="modern-input" [(ngModel)]="actividadSeleccionada.hora" name="hora">
+            </div>
+
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-check-circle"></i>
+                <span>Estado</span>
+              </label>
+              <select class="modern-select-status" [(ngModel)]="actividadSeleccionada.reportado" name="reportado"
+                [class.status-reported]="actividadSeleccionada.reportado"
+                [class.status-unreported]="!actividadSeleccionada.reportado">
+                <option [value]="true">✓ Reportado</option>
+                <option [value]="false">✗ No reportado</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-play-circle"></i>
+                <span>Hora Inicio Real</span>
+              </label>
+              <input type="time" class="modern-input" [(ngModel)]="actividadSeleccionada.horaReporte"
+                name="horaReporte">
+            </div>
+
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-stop-circle"></i>
+                <span>Hora Finalización</span>
+              </label>
+              <input type="time" class="modern-input" [(ngModel)]="actividadSeleccionada.horaCierre" name="horaCierre">
+            </div>
+          </div>
+
+          <!-- Domicilio -->
+          <div class="form-field full-width">
+            <label class="modern-label">
+              <i class="bi bi-house-door"></i>
+              <span>Domicilio</span>
+            </label>
+            <input type="text" class="modern-input" [(ngModel)]="actividadSeleccionada.domicilio" name="domicilio"
+              placeholder="Ej: Calle Principal #123, Colonia Centro">
+          </div>
+
+          <!-- Actividades -->
+          <div class="form-row-grid two-columns">
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-calendar-check"></i>
+                <span>Actividad Planificada</span>
+              </label>
+              <textarea class="modern-textarea" rows="4" [(ngModel)]="actividadSeleccionada.actividad" name="actividad"
+                placeholder="Describa la actividad que estaba planificada..."></textarea>
+            </div>
+
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-check2-square"></i>
+                <span>Actividad Realizada</span>
+              </label>
+              <textarea class="modern-textarea" rows="4" [(ngModel)]="actividadSeleccionada.actividadReportada"
+                name="actividadReportada" placeholder="Describa la actividad que se realizó..."></textarea>
+            </div>
+          </div>
+
+          <!-- Código y KM -->
+          <div class="form-row-grid">
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-upc-scan"></i>
+                <span>Código Reportado</span>
+              </label>
+              <input class="modern-input" [(ngModel)]="actividadSeleccionada.codigoReportado" name="codigoReportado"
+                placeholder="Ej: ACT-001">
+            </div>
+
+            <div class="form-field">
+              <label class="modern-label">
+                <i class="bi bi-signpost-2"></i>
+                <span>Kilómetros Recorridos</span>
+              </label>
+              <div class="input-with-unit">
+                <input type="number" class="modern-input" [(ngModel)]="actividadSeleccionada.kmRecorrido"
+                  name="kmRecorrido" min="0" step="0.1" placeholder="0.0">
+                <span class="input-unit">km</span>
+              </div>
+            </div>
+
+            <div class="form-field checkbox-field">
+              <label class="modern-checkbox">
+                <input type="checkbox" [(ngModel)]="actividadSeleccionada.acordeObjetivo" name="acordeObjetivo">
+                <span class="checkbox-custom"></span>
+                <span class="checkbox-label">Actividad acorde al objetivo</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer modern-modal-footer">
+        <button type="button" class="btn-cancel" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Cancelar
+        </button>
+        <button type="button" class="btn-save" (click)="guardarCambios(actividadSeleccionada)">
+          <i class="bi bi-check-circle"></i> Guardar Cambios
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
